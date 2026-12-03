@@ -9,7 +9,8 @@ Stack: HTML/CSS/JS puro + GSAP/ScrollTrigger + Lenis + SplitType (CDN). Sem buil
 - [ ] Trocar clips de teste por vídeos reais (H.264 mp4, ≤1080p, ~3–8 MB cada, sem áudio) + fotos
 - [ ] Textos, nome, contactos reais
 - [x] Páginas de projeto (project.html?p=N, dados em content.json) + transição de cortina entre páginas (sem Barba)
-- [x] Galeria do projeto justificada: proporção real de cada vídeo/foto (9:16, 16:9…), junta lado a lado até encher a largura, altura máx. 90% do ecrã; mobile 1 por linha. Capa mantém 16:9 / 4:5 (`js/project.js` layoutGallery)
+- [x] Galeria do projeto justificada: proporção real de cada vídeo/foto (9:16, 16:9…), junta lado a lado até encher a largura, altura máx. 90% do ecrã; mobile 1 por linha. Última fila enche a largura se ficar até 30% acima do limite (`js/project.js` layoutGallery)
+- [x] Capa do projeto: começa 72% 16:9 (mobile 4:5) e cresce com o scroll até ecrã inteiro, de ponta a ponta (como o hero da home); espaço de 1 ecrã reservado (`.proj-hero__slot`, var `--p`)
 - [ ] Email e redes reais (hoje ola@exemplo.pt)
 - [x] Mobile afinado (375px): nav compacta, hero, cartões verticais, ethos, contacto, páginas de projeto. Falta testar em telemóvel real + tablet
 - [x] Deploy provisório no GitHub Pages: https://merfurio.github.io/folio-scroll/ (repo público). Backup; produção é o Firebase Hosting

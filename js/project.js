@@ -69,7 +69,12 @@ function layoutGallery() {
     const sum = row.reduce((a, x) => a + x._r, 0);
     if ((W - gap * (row.length - 1)) / sum <= maxH) { place(row, true); row = []; }
   });
-  if (row.length) place(row, false); /* sobra que não enche: altura máx., centrada */
+  if (row.length) {
+    /* sobra: enche a largura se ficar até 30% mais alta que o limite (ex.: 3 verticais num ecrã baixo);
+       senão fica com a altura máx., centrada (ex.: 1 vertical sozinho) */
+    const sum = row.reduce((a, x) => a + x._r, 0);
+    place(row, (W - gap * (row.length - 1)) / sum <= maxH * 1.3);
+  }
   refresh();
 }
 Promise.all(figs.map((g) => setRatio(g, g.dataset.src))).then((rs) => {
@@ -92,9 +97,10 @@ gsap.fromTo('.proj-hero__media-inner', { yPercent: -6, scale: 1.12 }, {
   yPercent: 6, scale: 1, ease: 'none',
   scrollTrigger: { trigger: '.proj-hero__media', start: 'top bottom', end: 'bottom top', scrub: true },
 });
-gsap.to('.proj-hero__media', {
-  width: '100%', ease: 'none',
-  scrollTrigger: { trigger: '.proj-hero__media', start: 'top 90%', end: 'top 20%', scrub: true },
+/* capa cresce até ocupar o ecrã inteiro, de ponta a ponta (como o hero da página inicial) */
+gsap.fromTo('.proj-hero__media', { '--p': 0 }, {
+  '--p': 1, ease: 'none',
+  scrollTrigger: { trigger: '.proj-hero__slot', start: 0, end: 'top top', scrub: true },
 });
 
 /* meta */
