@@ -25,12 +25,59 @@ cover.dataset.label = 'CAPA';
 cover.innerHTML = `<div class="proj-hero__media-inner">${mediaHTML(P.cover, { eager: true, alt: P.title })}</div>`;
 
 const gal = document.getElementById('projGallery');
-const shapes = ['wide', 'half', 'half'];
 gal.innerHTML = P.gallery
-  .map((s, i) => `<figure class="g g--${shapes[i] || 'wide'}" data-label="${pad2(i + 1)}" style="--h:${(idx * 60 + i * 90) % 360}"><div class="g__in">${mediaHTML(s, { alt: P.title })}</div></figure>`)
+  .map((s, i) => `<figure class="g" data-label="${pad2(i + 1)}" data-src="${esc(s)}" style="--h:${(idx * 60 + i * 90) % 360}"><div class="g__in">${mediaHTML(s, { alt: P.title })}</div></figure>`)
   .join('');
 initVideos();
 markImages();
+
+/* proporção real do ficheiro (9:16, 16:9…) → bloco ajusta-se sem cortar */
+function mediaRatio(src) {
+  return new Promise((res) => {
+    if (!src) return res(0);
+    const m = isImgSrc(src) ? new Image() : document.createElement('video');
+    const ok = () => res(isImgSrc(src) ? m.naturalWidth / m.naturalHeight : m.videoWidth / m.videoHeight);
+    m.onerror = () => res(0);
+    if (isImgSrc(src)) m.onload = ok;
+    else { m.preload = 'metadata'; m.muted = true; m.onloadedmetadata = ok; }
+    m.src = src;
+  });
+}
+let refT;
+const refresh = () => { clearTimeout(refT); refT = setTimeout(() => ScrollTrigger.refresh(), 120); };
+const setRatio = (el, src) => mediaRatio(src).then((r) => {
+  if (r > 0 && isFinite(r)) { el.style.setProperty('--r', r); refresh(); }
+  return r;
+});
+/* galeria justificada: junta media lado a lado até a linha encher a largura
+   sem passar de ~90% da altura do ecrã (ex.: 3 verticais numa linha, 1 horizontal sozinho) */
+const figs = [...gal.children];
+function layoutGallery() {
+  const cs = getComputedStyle(gal);
+  const W = gal.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = parseFloat(cs.columnGap) || 0;
+  const maxH = innerHeight * 0.9;
+  const place = (row, fill) => {
+    const sum = row.reduce((a, g) => a + g._r, 0), n = row.length;
+    row.forEach((g) => {
+      g.style.width = fill ? `calc((100% - ${(n - 1) * gap}px) * ${g._r / sum} - .5px)` : `${maxH * g._r}px`;
+    });
+  };
+  let row = [];
+  figs.forEach((g) => {
+    row.push(g);
+    const sum = row.reduce((a, x) => a + x._r, 0);
+    if ((W - gap * (row.length - 1)) / sum <= maxH) { place(row, true); row = []; }
+  });
+  if (row.length) place(row, false); /* sobra que não enche: altura máx., centrada */
+  refresh();
+}
+Promise.all(figs.map((g) => setRatio(g, g.dataset.src))).then((rs) => {
+  figs.forEach((g, i) => { g._r = rs[i] > 0 ? rs[i] : 16 / 9; });
+  layoutGallery();
+  let lt;
+  window.addEventListener('resize', () => { clearTimeout(lt); lt = setTimeout(layoutGallery, 150); });
+});
 
 /* entrada */
 const tl = gsap.timeline({ delay: ARRIVED ? 0.5 : 0.1 });
