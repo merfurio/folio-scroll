@@ -7,11 +7,20 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isImgSrc = (s) => /\.(jpe?g|png|webp|avif|gif|svg)(\?|$)/i.test(s || '');
 
+/* vídeos da Cloudinary: versão leve gerada pela Cloudinary (H.264, sem som, qualidade automática,
+   1080 px no telemóvel / 1920 px no computador). Ex.: 59 MB → 4 MB (telemóvel) / 8 MB (computador).
+   Links com transformação já aplicada ou de outros sítios ficam como estão. */
+const VID_W = matchMedia('(max-width:760px)').matches ? 1080 : 1920;
+const vidTransform = (w) => `q_auto,vc_h264,ac_none,w_${w},c_limit`;
+function vidUrl(src, w = VID_W) {
+  const m = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(v\d+\/.*)$/.exec(src || '');
+  return m ? m[1] + vidTransform(w) + '/' + m[2] : src;
+}
 function mediaHTML(src, { eager = false, alt = '' } = {}) {
   if (!src) return '';
   return isImgSrc(src)
     ? `<img class="vid is-ready" data-img src="${esc(src)}" alt="${esc(alt)}" loading="${eager ? 'eager' : 'lazy'}">`
-    : `<video class="vid" data-src="${esc(src)}" muted loop playsinline preload="none"></video>`;
+    : `<video class="vid" data-src="${esc(vidUrl(src))}" muted loop playsinline preload="none"></video>`;
 }
 /* fotos não passam pelo initVideos: tiram o placeholder quando carregam */
 function markImages(root = document) {

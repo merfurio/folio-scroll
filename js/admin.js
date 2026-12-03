@@ -61,11 +61,11 @@ const SECTIONS = [
     F.text('work.title', 'Título da secção'),
     { type: 'list', path: 'projects', label: 'Projetos', itemLabel: (i) => i.title || 'Projeto', collapsed: true,
       onOpen: (i) => showInPreview(String(i + 1)),
-      add: { title: 'Novo projeto', type: '', client: '', year: String(new Date().getFullYear()), services: '', length: '', cover: '', text: '', gallery: [] },
+      add: { title: 'Novo projeto', type: '', client: '', year: String(new Date().getFullYear()), services: '', cover: '', text: '', gallery: [] },
       fields: [
         { type: 'group', label: 'Informação', cols: 2, fields: [
           F.text('title', 'Título'), F.text('type', 'Tipo (ex: Filme institucional)'),
-          F.text('client', 'Cliente'), F.text('year', 'Ano'), F.text('services', 'Serviços'), F.text('length', 'Duração'),
+          F.text('client', 'Cliente'), F.text('year', 'Ano'), F.text('services', 'Serviços'),
         ] },
         { type: 'group', label: 'Capa', fields: [F.media('cover', 'Vídeo ou foto do topo da página')] },
         { type: 'group', label: 'Descrição', fields: [F.area('text', 'Texto que acende com o scroll')] },
@@ -367,6 +367,13 @@ function reloadPreview() {
 /* ---------- upload (Cloudinary, sem Storage do Firebase) ---------- */
 const CLD = window.CLOUDINARY;
 const canUpload = () => !!CLD && (!FB || !!fb?.user);
+/* pede já à Cloudinary as versões leves que o site usa (js/content.js vidUrl), para o 1.º visitante não esperar */
+function warmVideo(url) {
+  [1080, 1920].forEach((w) => {
+    const u = url.replace(/\/video\/upload\/(v\d+\/)/, `/video/upload/q_auto,vc_h264,ac_none,w_${w},c_limit/$1`);
+    fetch(u, { mode: 'no-cors' }).catch(() => {});
+  });
+}
 function upload(file, onProg) {
   return new Promise((resolve, reject) => {
     const fd = new FormData();
@@ -380,6 +387,7 @@ function upload(file, onProg) {
       let r = {}; try { r = JSON.parse(x.responseText); } catch (e) { /* resposta inválida */ }
       if (x.status !== 200 || !r.secure_url) return reject(new Error(r.error?.message || 'HTTP ' + x.status));
       // fotos: otimiza e limita a largura; vídeos ficam como enviados
+      if (r.resource_type === 'video') warmVideo(r.secure_url);
       resolve(r.resource_type === 'image' ? r.secure_url.replace('/upload/', '/upload/q_auto,f_auto,w_2400,c_limit/') : r.secure_url);
     };
     x.onerror = () => reject(new Error('sem ligação'));

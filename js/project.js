@@ -13,7 +13,6 @@ document.querySelector('.proj-hero__title span').textContent = P.title.toUpperCa
 document.getElementById('mClient').textContent = P.client;
 document.getElementById('mYear').textContent = P.year;
 document.getElementById('mServices').textContent = P.services;
-document.getElementById('mLength').textContent = P.length;
 document.getElementById('projText').textContent = P.text;
 const nx = document.getElementById('projNext');
 nx.href = `project.html?p=${((idx + 1) % PROJECTS.length) + 1}`;
@@ -40,7 +39,7 @@ function mediaRatio(src) {
     m.onerror = () => res(0);
     if (isImgSrc(src)) m.onload = ok;
     else { m.preload = 'metadata'; m.muted = true; m.onloadedmetadata = ok; }
-    m.src = src;
+    m.src = isImgSrc(src) ? src : vidUrl(src);
   });
 }
 let refT;
