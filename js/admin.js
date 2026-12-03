@@ -60,12 +60,16 @@ const SECTIONS = [
   { id: 'projetos', label: 'Projetos', fields: [
     F.text('work.title', 'Título da secção'),
     { type: 'list', path: 'projects', label: 'Projetos', itemLabel: (i) => i.title || 'Projeto', collapsed: true,
+      onOpen: (i) => showInPreview(String(i + 1)),
       add: { title: 'Novo projeto', type: '', client: '', year: String(new Date().getFullYear()), services: '', length: '', cover: '', text: '', gallery: [] },
       fields: [
-        F.text('title', 'Título'), F.text('type', 'Tipo (ex: Filme institucional)'),
-        F.text('client', 'Cliente'), F.text('year', 'Ano'), F.text('services', 'Serviços'), F.text('length', 'Duração'),
-        F.media('cover', 'Capa (vídeo ou foto)'), F.area('text', 'Descrição'),
-        { type: 'medialist', path: 'gallery', label: 'Galeria (vídeos e fotos)' },
+        { type: 'group', label: 'Informação', cols: 2, fields: [
+          F.text('title', 'Título'), F.text('type', 'Tipo (ex: Filme institucional)'),
+          F.text('client', 'Cliente'), F.text('year', 'Ano'), F.text('services', 'Serviços'), F.text('length', 'Duração'),
+        ] },
+        { type: 'group', label: 'Capa', fields: [F.media('cover', 'Vídeo ou foto do topo da página')] },
+        { type: 'group', label: 'Descrição', fields: [F.area('text', 'Texto que acende com o scroll')] },
+        { type: 'group', label: 'Galeria', fields: [{ type: 'medialist', path: 'gallery', label: 'Arrasta para mudar a ordem. O site junta-os lado a lado conforme o formato.' }] },
       ] },
   ] },
   { id: 'sobre', label: 'Sobre', fields: [
@@ -102,6 +106,55 @@ async function loadPublished() {
 }
 
 /* ---------- controlos ---------- */
+const OPEN = new WeakSet();      /* itens abertos: sobrevivem a re-render e a mudanças de ordem */
+const UPLOADS = new WeakMap();   /* galeria → estado do upload múltiplo */
+
+/* arrastar para ordenar (rato e toque). Filhos [data-sort] de box; pega em [data-handle] */
+function sortable(box, onDone) {
+  box.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('[data-handle]');
+    const it = h?.closest('[data-sort]');
+    if (!it || it.parentElement !== box || e.button) return;
+    e.preventDefault();
+    const items = () => [...box.children].filter((c) => c.hasAttribute('data-sort'));
+    const from = items().indexOf(it);
+    const ed = $('#editor');
+    let moved = false, scrollT = null, lastY = e.clientY;
+    const autoScroll = () => {
+      const r = ed.getBoundingClientRect();
+      const d = lastY < r.top + 60 ? -12 : lastY > r.bottom - 60 ? 12 : 0;
+      if (d) ed.scrollTop += d;
+      scrollT = requestAnimationFrame(autoScroll);
+    };
+    const move = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 5) return;
+      if (!moved) { moved = true; it.classList.add('dragging'); document.body.classList.add('is-sorting'); autoScroll(); }
+      lastY = ev.clientY;
+      let best = null, bd = Infinity;
+      items().forEach((c) => {
+        if (c === it) return;
+        const r = c.getBoundingClientRect();
+        const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2));
+        if (d < bd) { bd = d; best = c; }
+      });
+      if (!best) return;
+      const r = best.getBoundingClientRect();
+      const row = r.width < box.clientWidth * 0.8; /* grelha: compara na horizontal; lista: na vertical */
+      const after = row ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2;
+      box.insertBefore(it, after ? best.nextSibling : best);
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      cancelAnimationFrame(scrollT);
+      it.classList.remove('dragging'); document.body.classList.remove('is-sorting');
+      const to = items().indexOf(it);
+      if (moved && to !== from) onDone(from, to);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+const moveItem = (arr, from, to) => arr.splice(to, 0, arr.splice(from, 1)[0]);
+
 function onChange() {
   dirty = true;
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(content)); } catch (e) { toast('Rascunho demasiado grande para guardar', true); }
@@ -131,32 +184,28 @@ function fieldEl(spec, obj, rerender) {
     return el('div', { class: 'f' }, el('span', {}, spec.label), el('div', { class: 'color' }, pick, txt), hint);
   }
   if (spec.type === 'media') return mediaEl(spec.label, get(), set, hint);
-  if (spec.type === 'medialist') {
-    const arr = get() || (setPath(obj, base, []), get());
-    const wrap = el('div', { class: 'f' }, el('span', {}, spec.label));
-    arr.forEach((src, i) => {
-      const row = el('div', { class: 'item' });
-      const body = mediaEl(`Ficheiro ${i + 1}`, src, (v) => { arr[i] = v; onChange(); });
-      const ctl = el('div', { style: 'display:flex;gap:6px;padding:0 14px 12px' },
-        el('button', { class: 'icon', title: 'Subir', onclick: () => { if (i) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; onChange(); rerender(); } } }, '↑'),
-        el('button', { class: 'icon', title: 'Descer', onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; onChange(); rerender(); } } }, '↓'),
-        el('button', { class: 'icon danger', title: 'Remover', onclick: () => { arr.splice(i, 1); onChange(); rerender(); } }, '×'));
-      row.append(el('div', { class: 'item__body' }, body), ctl);
-      wrap.append(row);
-    });
-    wrap.append(el('button', { class: 'add', onclick: () => { arr.push(''); onChange(); rerender(); } }, '+ Adicionar à galeria'));
-    return wrap;
+  if (spec.type === 'group') {
+    const grid = el('div', { class: 'grp__grid' + (spec.cols ? ' cols' : '') }, ...spec.fields.map((f) => fieldEl(f, obj, rerender)));
+    return el('section', { class: 'grp' }, el('h3', {}, spec.label), grid);
   }
+  if (spec.type === 'medialist') return galleryEl(spec, get() || (setPath(obj, base, []), get()), rerender);
   if (spec.type === 'list') {
     const arr = get() || (setPath(obj, base, []), get());
     const wrap = el('div', { class: 'f' }, el('span', {}, spec.label));
+    const box = el('div', { class: 'sortbox' });
     arr.forEach((it, i) => {
-      const item = el('div', { class: 'item' + (spec.collapsed ? ' closed' : '') });
+      const open = spec.collapsed ? OPEN.has(it) : true;
+      const item = el('div', { class: 'item' + (open ? '' : ' closed'), 'data-sort': '' });
       const title = el('b', {}, spec.itemLabel(it));
-      const head = el('div', { class: 'item__head', onclick: (e) => { if (!e.target.closest('.icon')) item.classList.toggle('closed'); } },
+      const head = el('div', { class: 'item__head', onclick: (e) => {
+        if (e.target.closest('.icon,[data-handle]')) return;
+        const nowOpen = item.classList.toggle('closed') === false;
+        nowOpen ? OPEN.add(it) : OPEN.delete(it);
+        if (nowOpen && spec.onOpen) spec.onOpen(i);
+      } },
+        el('span', { class: 'grip', 'data-handle': '', title: 'Arrastar para mudar a ordem' }, '⠿'),
         el('span', { class: 'n' }, String(i + 1).padStart(2, '0')), title,
-        el('button', { class: 'icon', title: 'Subir', onclick: () => { if (i) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; onChange(); rerender(); } } }, '↑'),
-        el('button', { class: 'icon', title: 'Descer', onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; onChange(); rerender(); } } }, '↓'),
+        el('span', { class: 'chev' }, '▾'),
         el('button', { class: 'icon danger', title: 'Remover', onclick: () => { if (confirm('Remover este item?')) { arr.splice(i, 1); onChange(); rerender(); } } }, '×'));
       const body = el('div', { class: 'item__body' });
       spec.fields.forEach((f) => {
@@ -165,12 +214,82 @@ function fieldEl(spec, obj, rerender) {
         body.append(sub);
       });
       item.append(head, body);
-      wrap.append(item);
+      box.append(item);
     });
-    wrap.append(el('button', { class: 'add', onclick: () => { arr.push(structuredClone(spec.add)); onChange(); rerender(); } }, '+ Adicionar'));
+    sortable(box, (from, to) => { moveItem(arr, from, to); onChange(); rerender(); });
+    wrap.append(box, el('button', { class: 'add', onclick: () => {
+      const n = structuredClone(spec.add); arr.push(n); OPEN.add(n); onChange(); rerender();
+      if (spec.onOpen) spec.onOpen(arr.length - 1);
+    } }, '+ Adicionar'));
     return wrap;
   }
   return el('div');
+}
+
+/* galeria: grelha de miniaturas, arrastar para ordenar, vários ficheiros de uma vez */
+function galleryEl(spec, arr, rerender) {
+  const wrap = el('div', { class: 'f' }, el('small', { class: 'gal__hint' }, spec.label));
+  const grid = el('div', { class: 'gal' });
+  const pickOne = (onFile) => {
+    if (!CLD) { toast('Upload não configurado (Cloudinary).', true); return; }
+    if (!canUpload()) { toast('Entra primeiro para carregar ficheiros', true); return; }
+    const f = el('input', { type: 'file', accept: 'video/mp4,video/webm,image/*' });
+    f.addEventListener('change', () => f.files[0] && onFile(f.files[0]));
+    f.click();
+  };
+  arr.forEach((src, i) => {
+    const thumb = el('div', { class: 'gal__thumb', 'data-handle': '', title: 'Arrastar para mudar a ordem' });
+    if (src) thumb.append(isImg(src) ? el('img', { src, draggable: 'false' }) : el('video', { src: src + '#t=0.5', muted: true, playsinline: true, preload: 'metadata' }));
+    else thumb.append(el('span', { class: 'gal__empty' }, 'vazio'));
+    const prog = el('div', { class: 'media__prog', hidden: true }, el('i'));
+    const tile = el('div', { class: 'gal__tile', 'data-sort': '' },
+      thumb,
+      el('span', { class: 'gal__n' }, String(i + 1).padStart(2, '0')),
+      el('div', { class: 'gal__act' },
+        el('button', { class: 'icon', type: 'button', title: 'Trocar ficheiro', onclick: () => pickOne(async (file) => {
+          prog.hidden = false;
+          try { arr[i] = await upload(file, (p) => (prog.firstChild.style.width = p + '%')); onChange(); rerender(); toast('Ficheiro trocado'); }
+          catch (e) { prog.hidden = true; toast('Falha ao carregar: ' + (e.code || e.message), true); }
+        }) }, '⇄'),
+        el('button', { class: 'icon', type: 'button', title: 'Editar link', onclick: () => {
+          const v = prompt('Link do vídeo ou foto', src || '');
+          if (v != null) { arr[i] = v.trim(); onChange(); rerender(); }
+        } }, '🔗'),
+        el('button', { class: 'icon danger', type: 'button', title: 'Remover', onclick: () => { if (confirm('Remover da galeria?')) { arr.splice(i, 1); onChange(); rerender(); } } }, '×')),
+      prog);
+    grid.append(tile);
+  });
+  /* tile de adicionar: escolhe vários ficheiros, carrega um a um pela ordem */
+  const st = UPLOADS.get(arr);
+  const addTxt = el('span', {}, st ? `A carregar ${st.i}/${st.n} · ${st.p}%` : '+ Adicionar\nvídeos ou fotos');
+  const add = el('button', { class: 'gal__add', type: 'button', disabled: !!st, onclick: () => {
+    if (!CLD) return toast('Upload não configurado (Cloudinary). Usa "Adicionar por link".', true);
+    if (!canUpload()) return toast('Entra primeiro para carregar ficheiros', true);
+    const f = el('input', { type: 'file', accept: 'video/mp4,video/webm,image/*', multiple: true });
+    f.addEventListener('change', async () => {
+      const files = [...f.files]; if (!files.length) return;
+      const s = { i: 0, n: files.length, p: 0 }; UPLOADS.set(arr, s);
+      let fails = 0;
+      for (const file of files) {
+        s.i++; s.p = 0; rerender();
+        try {
+          const url = await upload(file, (p) => { s.p = p; const t = document.querySelector('.gal__add span'); if (t) t.textContent = `A carregar ${s.i}/${s.n} · ${p}%`; });
+          arr.push(url); onChange();
+        } catch (e) { fails++; console.error(e); }
+      }
+      UPLOADS.delete(arr); rerender();
+      toast(fails ? `${files.length - fails} carregados, ${fails} falharam` : `${files.length} ficheiro(s) adicionados`, !!fails);
+    });
+    f.click();
+  } }, addTxt);
+  grid.append(add);
+  sortable(grid, (from, to) => { moveItem(arr, from, to); onChange(); rerender(); });
+  const link = el('button', { class: 'btn btn--sm gal__link', type: 'button', onclick: () => {
+    const v = prompt('Link do vídeo ou foto (https://… ou media/ficheiro.mp4)');
+    if (v && v.trim()) { arr.push(v.trim()); onChange(); rerender(); }
+  } }, 'Adicionar por link');
+  wrap.append(grid, link);
+  return wrap;
 }
 
 function mediaEl(label, value, set, hint) {
@@ -228,6 +347,13 @@ function fillPvPages() {
   const sel = $('#pvPage'); const cur = sel.value || 'home'; sel.replaceChildren(el('option', { value: 'home' }, 'Página inicial'));
   (content.projects || []).forEach((p, i) => sel.append(el('option', { value: String(i + 1) }, `Projeto ${i + 1} — ${p.title || ''}`)));
   sel.value = [...sel.options].some((o) => o.value === cur) ? cur : 'home';
+}
+function showInPreview(v) {
+  fillPvPages();
+  const sel = $('#pvPage');
+  if (sel.value === v) return;
+  sel.value = v; try { sessionStorage.removeItem('folio-prev-y'); } catch (e) { /* sem storage */ }
+  reloadPreview();
 }
 function schedulePreview() { clearTimeout(pvT); pvT = setTimeout(reloadPreview, 700); }
 function reloadPreview() {

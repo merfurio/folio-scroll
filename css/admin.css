@@ -87,3 +87,36 @@ button,input,select,textarea{font:inherit;color:inherit}
 .theme-toggle{font-size:16px;line-height:1;padding:6px 10px}
 .login__box{position:relative}
 .login__theme{position:absolute;top:12px;right:12px}
+
+/* ---------- ordenar (arrastar) ---------- */
+.grip{cursor:grab;color:var(--mut);font-size:15px;padding:0 4px;touch-action:none;user-select:none}
+.grip:hover{color:var(--ink)}
+.chev{color:var(--mut);font-size:12px;transition:transform .2s}
+.item.closed .chev{transform:rotate(-90deg)}
+.dragging{opacity:.55;outline:2px dashed var(--ink);outline-offset:2px}
+body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none}
+
+/* ---------- editor de projeto por grupos ---------- */
+.grp{border-top:1px solid var(--b);padding-top:4px;margin-bottom:6px}
+.grp:first-child{border-top:0}
+.grp h3{margin:12px 0 10px!important}
+.grp__grid.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+@media (max-width:700px){.grp__grid.cols{grid-template-columns:1fr}}
+
+/* ---------- galeria em grelha ---------- */
+.gal__hint{margin:0 0 8px!important}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.gal__tile{position:relative;border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:1}
+.gal__thumb{position:absolute;inset:0;cursor:grab;touch-action:none}
+.gal__thumb img,.gal__thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.gal__empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.gal__n{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;background:#000a;color:#fff;border-radius:4px;padding:1px 5px;pointer-events:none}
+.gal__act{position:absolute;right:5px;top:5px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.gal__tile:hover .gal__act,.gal__tile:focus-within .gal__act{opacity:1}
+@media (hover:none){.gal__act{opacity:1}}
+.gal__act .icon{width:24px;height:24px;font-size:12px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.gal__tile .media__prog{position:absolute;left:6px;right:6px;bottom:6px;margin:0}
+.gal__add{aspect-ratio:1;border:1.5px dashed var(--b);background:none;border-radius:8px;cursor:pointer;color:var(--mut);white-space:pre-line;font-size:12px;line-height:1.35;padding:8px}
+.gal__add:hover{border-color:var(--ink);color:var(--ink)}
+.gal__add[disabled]{cursor:progress}
+.gal__link{margin-top:10px}
