@@ -20,7 +20,7 @@ function mediaHTML(src, { eager = false, alt = '' } = {}) {
   if (!src) return '';
   return isImgSrc(src)
     ? `<img class="vid is-ready" data-img src="${esc(src)}" alt="${esc(alt)}" loading="${eager ? 'eager' : 'lazy'}">`
-    : `<video class="vid" data-src="${esc(vidUrl(src))}" muted loop playsinline preload="none"></video>`;
+    : `<video class="vid" data-src="${esc(vidUrl(src))}" data-orig="${esc(src)}" muted loop playsinline preload="none"></video>`;
 }
 /* fotos não passam pelo initVideos: tiram o placeholder quando carregam */
 function markImages(root = document) {

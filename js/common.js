@@ -53,10 +53,15 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
 /* ---------- vídeo: carrega ao aproximar, toca ao entrar no ecrã, pausa ao sair ---------- */
 const ALL_VIDS = [];
 const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isOnScreen = (v) => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
 const playVid = (v) => { if (!REDUCE_MOTION) v.play().catch(() => {}); };
 const loadVid = (v) => {
   if (v.src || !v.dataset.src) return;
   v.src = v.dataset.src;
+  /* versão leve falhou (ex.: Cloudinary ainda não a gerou) → usa o ficheiro original */
+  if (v.dataset.orig && v.dataset.orig !== v.dataset.src) {
+    v.addEventListener('error', () => { v.src = v.dataset.orig; v.load(); if (!v.paused || isOnScreen(v)) playVid(v); }, { once: true });
+  }
   v.addEventListener('loadeddata', () => {
     v.classList.add('is-ready');
     (v.closest('[data-label]') || v.parentElement).classList.add('has-video');

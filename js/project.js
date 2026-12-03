@@ -36,7 +36,10 @@ function mediaRatio(src) {
     if (!src) return res(0);
     const m = isImgSrc(src) ? new Image() : document.createElement('video');
     const ok = () => res(isImgSrc(src) ? m.naturalWidth / m.naturalHeight : m.videoWidth / m.videoHeight);
-    m.onerror = () => res(0);
+    m.onerror = () => {
+      if (!isImgSrc(src) && m.src !== src) { m.src = src; return; } /* versão leve falhou → original */
+      res(0);
+    };
     if (isImgSrc(src)) m.onload = ok;
     else { m.preload = 'metadata'; m.muted = true; m.onloadedmetadata = ok; }
     m.src = isImgSrc(src) ? src : vidUrl(src);
