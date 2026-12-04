@@ -23,13 +23,14 @@ python3 -m http.server 5188  →  http://localhost:5188
 - [x] Dashboard `admin.html` (modo local: rascunho + exportar content.json; pré-visualização ao vivo desktop/telemóvel)
 - [x] Projeto Firebase `crisfolio-site` (conta miguelmdesignio, Spark), app web criada, config em `firebase-config.js`, Hosting no ar: https://crisfolio-site.web.app
 - [x] Firebase: login Google, Firestore, regras deployadas, docs `admins/<email>` (Miguel + Cristiana). Login e publicar testados
-- [x] Cloudinary unsigned (`window.CLOUDINARY`), upload testado; botão "Carregar"
+- [x] Cloudinary unsigned (`window.CLOUDINARY`), upload testado; botão "Carregar" — **desligado 2026-12-04** (quota 171%)
+- [x] Media em `media/site/` (66 ficheiros comprimidos, 290 MB) servida pelo Hosting; dashboard "Da pasta" (ADR 0003). Ficheiro novo: comprimir → `media/site/` → commit → deploy
+- [ ] Vigiar tráfego do Hosting (Spark ~360 MB/dia); apagar media antiga na Cloudinary
 - [x] Modo escuro (site + dashboard), botão ◐
 - [x] Dashboard instalável (PWA, scope `/admin`)
 - [x] Domínio https://crisvisualmedia.pt (admin: https://crisvisualmedia.pt/admin), `www` redireciona; domínios autorizados no Auth
 - [ ] Dashboard: adicionar media sem fechar tudo/voltar ao início; arrastar para ordenar galeria; editor de projeto mais intuitivo
 - [ ] Testar PWA em telemóvel/tablet reais (login Google na app instalada; iOS pode precisar de redirect)
-- [ ] Limites de tamanho/formato no preset Cloudinary; apagar PNG de teste `r9ljeza9yvz7wecdk0rf`
 - [ ] Substituir ícone: C caligráfico dourado sobre verde-petróleo #232e30 (trocar se houver logo final)
 
 ## Deploy (Firebase Hosting)
