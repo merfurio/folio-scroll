@@ -54,7 +54,19 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
 const ALL_VIDS = [];
 const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isOnScreen = (v) => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-const playVid = (v) => { if (!REDUCE_MOTION) v.play().catch(() => {}); };
+/* iPhone em poupança de bateria (ou browser que bloqueia autoplay): play() é recusado.
+   Plano B: cada toque/clique na página põe a tocar os vídeos que estão à vista. */
+let AUTOPLAY_BLOCKED = false;
+const playVid = (v) => {
+  if (REDUCE_MOTION) return;
+  v.play().catch((e) => { if (e && e.name === 'NotAllowedError') AUTOPLAY_BLOCKED = true; });
+};
+const playVisibleOnTap = () => {
+  if (!AUTOPLAY_BLOCKED) return;
+  ALL_VIDS.forEach((v) => { if (v.src && v.paused && isOnScreen(v)) v.play().catch(() => {}); });
+};
+addEventListener('touchend', playVisibleOnTap, { passive: true });
+addEventListener('click', playVisibleOnTap);
 const loadVid = (v) => {
   if (v.src || !v.dataset.src) return;
   v.src = v.dataset.src;
