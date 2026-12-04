@@ -120,3 +120,14 @@ body.is-sorting,body.is-sorting *{cursor:grabbing!important;user-select:none}
 .gal__add:hover{border-color:var(--ink);color:var(--ink)}
 .gal__add[disabled]{cursor:progress}
 .gal__link{margin-top:10px}
+
+/* ---------- escolher da pasta media/site ---------- */
+.pick{position:fixed;inset:0;z-index:70;background:#0007;display:grid;place-items:center;padding:20px}
+.pick__box{background:var(--panel);border:1px solid var(--b);border-radius:14px;width:min(920px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.pick__bar{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--b)}
+.pick__q{flex:1;min-width:0;border:1px solid var(--b);border-radius:var(--r);padding:7px 10px;background:var(--panel)}
+.pick__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:12px;overflow:auto}
+.pick__it{border:2px solid transparent;border-radius:8px;background:var(--soft);padding:0;cursor:pointer;overflow:hidden;text-align:left}
+.pick__it.on{border-color:var(--ink)}
+.pick__it img,.pick__it video{width:100%;aspect-ratio:1;object-fit:cover;display:block;pointer-events:none}
+.pick__it span{display:block;font-size:10px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

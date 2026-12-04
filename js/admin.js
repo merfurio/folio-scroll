@@ -105,6 +105,40 @@ async function loadPublished() {
   return (await fetch('content.json', { cache: 'no-cache' })).json();
 }
 
+/* ---------- ficheiros publicados com o site (media/site/index.json, gerado no deploy) ---------- */
+let MEDIA_LIST = [];
+fetch('media/site/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((l) => { MEDIA_LIST = l; }).catch(() => {});
+const NO_UPLOAD = 'Sem upload direto: envia o ficheiro ao Miguel; depois de publicado escolhe-o em "Da pasta".';
+/* escolher um ficheiro da pasta: janela simples com pesquisa e miniaturas */
+function pickFromFolder(onPick, multiple = false) {
+  if (!MEDIA_LIST.length) return toast('Lista de ficheiros ainda não disponível', true);
+  const chosen = new Set();
+  const q = el('input', { type: 'search', placeholder: 'Procurar…', class: 'pick__q' });
+  const grid = el('div', { class: 'pick__grid' });
+  const ok = el('button', { class: 'btn btn--primary', type: 'button', hidden: !multiple }, 'Adicionar');
+  const close = () => dlg.remove();
+  const paint = () => {
+    const t = q.value.toLowerCase();
+    grid.replaceChildren(...MEDIA_LIST.filter((n) => n.toLowerCase().includes(t)).map((n) => {
+      const src = 'media/site/' + n;
+      const b = el('button', { class: 'pick__it' + (chosen.has(src) ? ' on' : ''), type: 'button', title: n, onclick: () => {
+        if (!multiple) { onPick([src]); close(); return; }
+        chosen.has(src) ? chosen.delete(src) : chosen.add(src); b.classList.toggle('on'); ok.textContent = `Adicionar (${chosen.size})`;
+      } },
+        isImg(n) ? el('img', { src, loading: 'lazy' }) : el('video', { src: src + '#t=0.5', muted: true, preload: 'metadata' }),
+        el('span', {}, n));
+      return b;
+    }));
+  };
+  ok.addEventListener('click', () => { if (chosen.size) onPick([...chosen]); close(); });
+  const dlg = el('div', { class: 'pick', onclick: (e) => { if (e.target === dlg) close(); } },
+    el('div', { class: 'pick__box' },
+      el('div', { class: 'pick__bar' }, el('b', {}, 'Escolher da pasta'), q, ok, el('button', { class: 'btn', type: 'button', onclick: close }, 'Fechar')),
+      grid));
+  q.addEventListener('input', paint);
+  document.body.append(dlg); paint(); q.focus();
+}
+
 /* ---------- controlos ---------- */
 const OPEN = new WeakSet();      /* itens abertos: sobrevivem a re-render e a mudanças de ordem */
 const UPLOADS = new WeakMap();   /* galeria → estado do upload múltiplo */
@@ -231,7 +265,7 @@ function galleryEl(spec, arr, rerender) {
   const wrap = el('div', { class: 'f' }, el('small', { class: 'gal__hint' }, spec.label));
   const grid = el('div', { class: 'gal' });
   const pickOne = (onFile) => {
-    if (!CLD) { toast('Upload não configurado (Cloudinary).', true); return; }
+    if (!CLD) { pickFromFolder(([src]) => onFile(null, src)); return; }
     if (!canUpload()) { toast('Entra primeiro para carregar ficheiros', true); return; }
     const f = el('input', { type: 'file', accept: 'video/mp4,video/webm,image/*' });
     f.addEventListener('change', () => f.files[0] && onFile(f.files[0]));
@@ -246,7 +280,8 @@ function galleryEl(spec, arr, rerender) {
       thumb,
       el('span', { class: 'gal__n' }, String(i + 1).padStart(2, '0')),
       el('div', { class: 'gal__act' },
-        el('button', { class: 'icon', type: 'button', title: 'Trocar ficheiro', onclick: () => pickOne(async (file) => {
+        el('button', { class: 'icon', type: 'button', title: 'Trocar ficheiro', onclick: () => pickOne(async (file, picked) => {
+          if (picked) { arr[i] = picked; onChange(); rerender(); return; }
           prog.hidden = false;
           try { arr[i] = await upload(file, (p) => (prog.firstChild.style.width = p + '%')); onChange(); rerender(); toast('Ficheiro trocado'); }
           catch (e) { prog.hidden = true; toast('Falha ao carregar: ' + (e.code || e.message), true); }
@@ -261,9 +296,9 @@ function galleryEl(spec, arr, rerender) {
   });
   /* tile de adicionar: escolhe vários ficheiros, carrega um a um pela ordem */
   const st = UPLOADS.get(arr);
-  const addTxt = el('span', {}, st ? `A carregar ${st.i}/${st.n} · ${st.p}%` : '+ Adicionar\nvídeos ou fotos');
+  const addTxt = el('span', {}, st ? `A carregar ${st.i}/${st.n} · ${st.p}%` : (CLD ? '+ Adicionar\nvídeos ou fotos' : '+ Adicionar\nda pasta'));
   const add = el('button', { class: 'gal__add', type: 'button', disabled: !!st, onclick: () => {
-    if (!CLD) return toast('Upload não configurado (Cloudinary). Usa "Adicionar por link".', true);
+    if (!CLD) return pickFromFolder((srcs) => { arr.push(...srcs); onChange(); rerender(); }, true);
     if (!canUpload()) return toast('Entra primeiro para carregar ficheiros', true);
     const f = el('input', { type: 'file', accept: 'video/mp4,video/webm,image/*', multiple: true });
     f.addEventListener('change', async () => {
@@ -289,6 +324,7 @@ function galleryEl(spec, arr, rerender) {
     if (v && v.trim()) { arr.push(v.trim()); onChange(); rerender(); }
   } }, 'Adicionar por link');
   wrap.append(grid, link);
+  if (!CLD) wrap.append(el('small', {}, NO_UPLOAD));
   return wrap;
 }
 
@@ -305,7 +341,7 @@ function mediaEl(label, value, set, hint) {
   const prog = el('div', { class: 'media__prog', hidden: true }, el('i'));
   const file = el('input', { type: 'file', accept: 'video/mp4,video/webm,image/*', hidden: true });
   const btn = el('button', { class: 'btn btn--sm', type: 'button', onclick: () => {
-    if (!CLD) return toast('Upload não configurado (Cloudinary). Em alternativa copia o ficheiro para media/ e escreve o caminho.', true);
+    if (!CLD) return toast(NO_UPLOAD, true);
     if (!canUpload()) return toast('Entra primeiro para carregar ficheiros', true);
     file.click();
   } }, 'Carregar');
@@ -318,8 +354,10 @@ function mediaEl(label, value, set, hint) {
     } catch (e) { console.error(e); toast('Falha ao carregar: ' + (e.code || e.message), true); }
     prog.hidden = true; prog.firstChild.style.width = '0'; file.value = '';
   });
+  const fromDir = el('button', { class: 'btn btn--sm', type: 'button', onclick: () => pickFromFolder(([src]) => { input.value = src; set(src); paintThumb(src); }) }, 'Da pasta');
+  if (!CLD) btn.hidden = true;
   return el('div', { class: 'f' }, el('span', {}, label),
-    el('div', { class: 'media' }, thumb, el('div', { class: 'media__body' }, el('div', { class: 'media__row' }, input, btn, file), prog)), hint);
+    el('div', { class: 'media' }, thumb, el('div', { class: 'media__body' }, el('div', { class: 'media__row' }, input, fromDir, btn, file), prog)), hint);
 }
 
 /* ---------- render ---------- */

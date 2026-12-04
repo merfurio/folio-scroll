@@ -3,62 +3,198 @@
     "name": "Cristiana Fernandes",
     "role": "Videógrafa & Fotógrafa",
     "description": "Videografia e fotografia por Cristiana Fernandes. Histórias contadas em imagem e movimento.",
-    "email": "ola@exemplo.pt",
+    "email": "cristianarcfernandes@gmail.com ",
     "socials": [
-      { "label": "Instagram", "url": "" },
-      { "label": "Vimeo", "url": "" },
-      { "label": "LinkedIn", "url": "" }
+      {
+        "label": "cf_visualmedia",
+        "url": ""
+      }
     ]
   },
-  "theme": { "bg": "#f4f2ee", "fg": "#0b0b0b", "accent": "#ff3b1f" },
+  "theme": {
+    "bg": "#f4f2ee",
+    "fg": "#0b0b0b",
+    "accent": "#ffdd00"
+  },
   "hero": {
     "line1": "FOTO",
     "line2": "& VÍDEO",
     "sub": "Videógrafa e fotógrafa. Histórias em imagem e movimento.",
-    "media": "media/showreel.mp4"
+    "media": "media/site/go-gym-maia-horizontal-2025.mp4"
   },
-  "work": { "title": "TRABALHO" },
+  "work": {
+    "title": "TRABALHO"
+  },
   "ethos": {
-    "title": "ETHOS",
+    "title": "CRIS",
     "items": [
-      { "label": "Sobre", "text": "Somos contadores de histórias. Cada projeto nasce de ouvir, observar e escolher o que merece ficar. Trabalhamos com marcas, pessoas e eventos para transformar momentos em imagens que se sentem." },
-      { "label": "Processo", "text": "Antes da câmara há conversa. Definimos o tom, a luz, o ritmo. No set, sem pressa e sem ruído. Na montagem e no tratamento, cada corte e cada cor servem a história." },
-      { "label": "Produção", "text": "Pré-produção, rodagem, edição, color grading, som e entrega. Equipamento de cinema, equipa leve, prazos claros. Um único interlocutor do primeiro briefing à entrega final." },
-      { "label": "Valores", "text": "Transparência, cuidado e respeito por quem está à frente da lente. Trabalho que dura mais do que a campanha. Vamos criar algo que valha a pena ver?" }
+      {
+        "label": "Sobre",
+        "text": "Sou a Cristiana, videógrafa e fotógrafa, com formação em Audiovisual. Desenvolvo projetos de vídeo e fotografia para marcas, empresas e eventos, combinando criatividade, atenção ao detalhe e uma abordagem visual adaptada a cada projeto."
+      },
+      {
+        "label": "Processo",
+        "text": "Cada projeto começa com uma conversa para perceber objetivos, referências e expectativas. Segue-se o planeamento e a captação, com atenção à luz, composição e detalhe. Na edição e pós-produção, cada escolha é pensada para dar forma à ideia inicial e criar um resultado visual coerente com a identidade do projeto."
+      },
+      {
+        "label": "Produção",
+        "text": "Da pré-produção à entrega final, acompanho cada etapa do projeto: planeamento, captação de vídeo e fotografia, edição e pós-produção. Uma abordagem flexível, atenção ao detalhe e acompanhamento próximo em todas as fases, garantindo um resultado alinhado com os objetivos de cada projeto."
+      },
+      {
+        "label": "Valores",
+        "text": "Transparência em cada etapa, atenção e respeito por cada projeto. Acredito em imagens autênticas, relações de confiança e trabalhos feitos com propósito. Vamos criar algo que valha a pena recordar?"
+      }
     ]
   },
-  "marquee": "VÍDEO — FOTOGRAFIA — REALIZAÇÃO — EDIÇÃO — COLOR — ",
+  "marquee": "VÍDEO — FOTOGRAFIA — REALIZAÇÃO — EDIÇÃO — COLOR — STORYTELLING",
   "services": {
     "title": "SERVIÇOS",
     "items": [
-      { "title": "Filmes de marca", "desc": "Institucional, publicidade, redes sociais." },
-      { "title": "Casamentos", "desc": "Foto e vídeo, do preparativo à festa." },
-      { "title": "Fotografia editorial", "desc": "Moda, retrato, produto, lifestyle." },
-      { "title": "Eventos", "desc": "Cobertura completa e highlights rápidos." },
-      { "title": "Pós-produção", "desc": "Edição, color grading, motion e som." }
+      {
+        "title": "Marcas",
+        "desc": "Institucional, publicidade e redes sociais."
+      },
+      {
+        "title": "Fotografia",
+        "desc": "Eventos, pessoas, marcas, produtos e momentos especiais."
+      },
+      {
+        "title": "Eventos",
+        "desc": "Empresariais, convenções, encontros e experiências."
+      },
+      {
+        "title": "Cinema",
+        "desc": "Projetos cinematográficos com foco na direção de fotografia."
+      }
     ]
   },
-  "contact": { "kicker": "Tem um projeto em mente?", "line1": "VAMOS", "line2": "CONVERSAR" },
+  "contact": {
+    "kicker": "Tens um projeto em mente?",
+    "line1": "VAMOS",
+    "line2": "CONVERSAR"
+  },
   "projects": [
-    { "title": "Marca X", "type": "Filme institucional", "client": "Marca X", "year": "2026", "services": "Realização, imagem, edição", "length": "1’30”",
-      "cover": "media/p1.mp4",
-      "text": "Um filme institucional pensado para mostrar as pessoas por trás da marca. Rodado em dois dias, com equipa leve e luz natural, para manter a espontaneidade de quem aparece em frente à câmara.",
-      "gallery": ["media/p2.mp4", "media/showreel.mp4", "media/p3.mp4"] },
-    { "title": "Casamento A+B", "type": "Foto & vídeo", "client": "A & B", "year": "2025", "services": "Fotografia, vídeo, edição", "length": "4’00”",
-      "cover": "media/p2.mp4",
-      "text": "Do preparativo à última dança. Um filme e uma reportagem fotográfica que guardam o ritmo do dia, os detalhes e as pessoas que o tornaram especial.",
-      "gallery": ["media/p1.mp4", "media/p4.mp4", "media/p5.mp4"] },
-    { "title": "Editorial Moda", "type": "Fotografia", "client": "Revista Y", "year": "2025", "services": "Fotografia, direção criativa", "length": "—",
-      "cover": "media/p3.mp4",
+    {
+      "title": "Sport Zone",
+      "type": "Aftermovie",
+      "client": "Sport Zone",
+      "year": "2025",
+      "services": "Filmes de Marca & Conteúdos para Redes Sociais",
+      "length": "1’30”",
+      "cover": "media/site/h-sport-zone-futeboleiros-jogo-nike-v2.mp4",
+      "text": "Em 2025, desenvolvi dois projetos para a Sport Zone: a cobertura fotográfica e de vídeo do evento Futeboleiros, captando os principais momentos da iniciativa, e a produção de um vídeo promocional dedicado ao Europeu Feminino, com foco na divulgação da competição.",
+      "gallery": [
+        "media/site/v-sport-zone-futeboleiros-jogo-nike-v2.mp4",
+        "media/site/desafio-futeboleiros.mp4",
+        "media/site/wr50qvojfo1kaqnker1l.mp4"
+      ]
+    },
+    {
+      "title": "Go Gym",
+      "type": "Publicidade & redes sociais",
+      "client": "Go Gym",
+      "year": "2024-2026",
+      "services": "Storytelling, Vídeo & Edição",
+      "length": "4’00”",
+      "cover": "media/site/go-gym-maia-horizontal-2025.mp4",
+      "text": "Desde 2024 e até à atualidade, trabalho a tempo inteiro para a Go Gym, onde asseguro a captação e a edição de vídeo e Reels, a fotografia e a fotografia de produto.",
+      "gallery": [
+        "media/site/1-ano-de-go-gym-maia-1.mp4",
+        "media/site/apresentacao-go-gym-prom.mp4",
+        "media/site/go-gym-vila-real-clube.mp4",
+        "media/site/vpqqwekzif59qmvngodt.mp4",
+        "media/site/prom-dia-da-mulher-go-gym-maia.mp4",
+        "media/site/story.mp4",
+        "media/site/halloween-no-pilates-reformer.mp4",
+        "media/site/go-gym-maia-horizontal-2025.mp4",
+        "media/site/reel-ebike-engwe-l20prom-ebike-engwe-l20.mp4",
+        "media/site/woh3dsjosuhxhydwohxr.mp4"
+      ]
+    },
+    {
+      "title": "Fotografia",
+      "type": "Eventos, marcas e produtos",
+      "client": "Vários",
+      "year": "—",
+      "services": "Fotografia, direção criativa",
+      "length": "—",
+      "cover": "media/site/bmq1xf3dcerdix1nhnxf.jpg",
       "text": "Editorial de moda com direção de luz e cor própria. Sessão em estúdio e exterior, com tratamento de imagem consistente do primeiro ao último frame.",
-      "gallery": ["media/p5.mp4", "media/p2.mp4", "media/showreel.mp4"] },
-    { "title": "Videoclip", "type": "Realização", "client": "Artista Z", "year": "2026", "services": "Realização, edição, color", "length": "3’20”",
-      "cover": "media/p4.mp4",
-      "text": "Videoclip realizado de raiz: conceito, rodagem e pós-produção. A imagem acompanha a música, com cortes e cor a servir a emoção da canção.",
-      "gallery": ["media/p3.mp4", "media/p1.mp4", "media/p5.mp4"] },
-    { "title": "Eventos", "type": "Cobertura", "client": "Vários", "year": "2026", "services": "Foto, vídeo, highlights", "length": "2’00”",
-      "cover": "media/p5.mp4",
-      "text": "Cobertura completa de eventos, com entrega rápida de highlights para redes sociais e filme final para arquivo.",
-      "gallery": ["media/p4.mp4", "media/showreel.mp4", "media/p2.mp4"] }
+      "gallery": [
+        "media/site/ktrtv4njuo49do9fucgw.jpg",
+        "media/site/k0ycqaw4urytmcn77dgs.jpg",
+        "media/site/wzde0kto0vuyezjxgjzg.jpg",
+        "media/site/yrfwtrdka4fmytdnonzs.jpg",
+        "media/site/xepau0zqyo7z9qoxapdf.jpg",
+        "media/site/bigtmethgpcnqo5vupms.jpg",
+        "media/site/fenoovi0s7ifrwipvnof.jpg",
+        "media/site/izvqq0alrjvfskcdubga.jpg",
+        "media/site/mi1fha2y1c7obi6ts2az.jpg",
+        "media/site/o2tngve0xkp5w4xz4tms.jpg",
+        "media/site/dhpp4wrew2koza1wpt4q.jpg",
+        "media/site/sbsljje1s0agou8bymaj.jpg",
+        "media/site/xo0vufdv60v8foty5wdy.jpg",
+        "media/site/syjjxcrklvutgtfisdtp.jpg",
+        "media/site/fnygm2xl9myepirxmbkq.jpg",
+        "media/site/iwygv0dumzfpguzvmhmg.jpg",
+        "media/site/sgfrwat15ahcfwbqnwah.jpg",
+        "media/site/nqe2g2bklj2cgnwbmfmw.jpg",
+        "media/site/mfxgvifoykq65hv7wxqz.jpg",
+        "media/site/qfogzqf8skrkqlc8aief.jpg",
+        "media/site/yunb7qaemob2ku79nph3.jpg",
+        "media/site/pab971iafh9yyapslmh0.jpg",
+        "media/site/j8r8rzydi5s64gner2ht.jpg",
+        "media/site/sbtxva5z5fsitztxlsl2.jpg",
+        "media/site/ubopwe2dxhvrnci2etz9.jpg",
+        "media/site/wenulytxif73itixjzyh.jpg",
+        "media/site/iur3aescjks4z1jelwrx.jpg",
+        "media/site/w4w05zfmnpyzujlrk95t.jpg",
+        "media/site/eprsdeuw2vj3d41jjahj.jpg",
+        "media/site/y938syppimlhyzg2mnbd.jpg",
+        "media/site/j5snvvaklarldk1uaqwq.jpg",
+        "media/site/nlmz0ypxgrcbnysi3fqd.jpg",
+        "media/site/fhfkmhlwbhe9vx4nwrw4.jpg",
+        "media/site/uxyaagk0grljzy3ht9go.jpg",
+        "media/site/nadymva1gt5wimdvthbq.jpg",
+        "media/site/gq8xy3ak5bhueqv8inqr.jpg"
+      ]
+    },
+    {
+      "title": "Coordenadas Viagens - iCliGo",
+      "type": "Realização",
+      "client": "Patricia Oliveira",
+      "year": "2026",
+      "services": "Conteúdos para Redes Sociais & Cobertura de Eventos    ",
+      "length": "3’20”",
+      "cover": "media/site/rmu3gzzws1d3ancf933o.mp4",
+      "text": "Produção de vídeos para eventos corporativos e encontros de equipa, incluindo formações internas e convenções anuais. Captação de momentos-chave, dinâmicas de grupo e experiências, com edição de vídeos resumo que refletem o ambiente, a identidade e o espírito de cada iniciativa.",
+      "gallery": [
+        "media/site/icligo-recordar-convencao-2026-patricia-oliveira.mp4",
+        "media/site/icligo-rececao-patricia-oliveira.mp4",
+        "media/site/icligo-convencao-de-2026-patricia-oliveira.mp4",
+        "media/site/29mar-coordenadas-viagens-resumo-v1-720p.mp4",
+        "media/site/29mar-coordenadas-viagens-reconhecimentos-v1-720p.mp4",
+        "media/site/26set-coordenadas-viagens-resumo-1.mp4",
+        "media/site/26set-coordendas-viagens-reconhecimentos-1.mp4",
+        "media/site/wx3arnziptubwwjduvom.mp4"
+      ]
+    },
+    {
+      "title": "Cinema",
+      "type": "Direção de Fotografia",
+      "client": "",
+      "year": "2023",
+      "services": "Pré-produção, Captação cinematográfica, Edição e Pós-produção",
+      "length": "10’00”",
+      "cover": "media/site/lnosv1k6ckmbdxzg27pq.jpg",
+      "text": "Projeto desenvolvido no âmbito de uma residência artística de cinco dias, onde assumi a Direção de Fotografia. Através do trabalho de luz, composição e exploração do espaço, contribuí para a construção da identidade visual do filme.",
+      "gallery": [
+        "media/site/entre-o-ceu-e-a-terra.mp4",
+        "media/site/kmv6vnl6lx6epqsfkzzn.jpg",
+        "media/site/swwilal6zajlemteixrc.jpg",
+        "media/site/ffceerr02s0hdrbqqvtp.jpg",
+        "media/site/rmw7gyu1j9dfp9jihdj8.jpg"
+      ]
+    }
   ]
 }

@@ -39,6 +39,9 @@
         "source": "/admin",
         "destination": "/admin.html"
       }
+    ],
+    "predeploy": [
+      "cd \"$PROJECT_DIR\" && python3 -c \"import os,json;d='media/site';json.dump(sorted(x for x in os.listdir(d) if not x.startswith('.') and x!='index.json'),open(d+'/index.json','w'))\""
     ]
   }
 }

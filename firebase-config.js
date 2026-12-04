@@ -17,5 +17,6 @@ window.FIREBASE_CONFIG = {
 
 /* Upload de vídeos/fotos pelo dashboard (Cloudinary, plano grátis, sem cartão).
    Ver docs/FIREBASE.md → "Upload de ficheiros". Preencher cloudName e uploadPreset (unsigned). */
-window.CLOUDINARY = { cloudName: "o5tclchv", uploadPreset: "crisfolio" };
+/* Desligado (dez. 2026): conta passou a quota. Media agora em media/site/ no repo, publicada com o deploy. */
+window.CLOUDINARY = null; /* era { cloudName: "o5tclchv", uploadPreset: "crisfolio" } */
 /* Exemplo: window.CLOUDINARY = { cloudName: "o-teu-cloud", uploadPreset: "site_unsigned" }; */
